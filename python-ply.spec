@@ -1,15 +1,14 @@
 Name:		python-ply
 Version:	3.11
-Release:	6
+Release:	7
 Group:		Development/Python
 License:	BSD-like
 Summary:	Python Lex-Yacc
 Source0:	http://www.dabeaz.com/ply/ply-%{version}.tar.gz
 URL:		https://www.dabeaz.com/ply/
 BuildArch:	noarch
-BuildRequires:	pkgconfig(python3)
-BuildRequires:	pkgconfig(python2)
-BuildRequires: python-setuptools
+BuildRequires:	pkgconfig(python)
+BuildRequires:	python-setuptools
 
 %description
 PLY is an implementation of lex and yacc parsing tools for Python.
@@ -37,47 +36,19 @@ common usability problems. Since then, a variety of incremental
 improvements have been made to the system. PLY-3.0 adds support for
 Python 3.0 and gives PLY's internals a much needed overhaul.
 
-%package -n	python2-ply
-Summary:	Python 2.x version of the PLY lex/yacc implementation
-Group:		Development/Python
-BuildRequires:	pkgconfig(python2)
-
-%description -n	python2-ply
-Python 2.x version of ply.
-
-PLY is an implementation of lex and yacc parsing tools for Python.
-
 %prep
 %setup -q -n ply-%{version}
 
-mkdir python3
-mv `ls |grep -v python3` python3
-cp -a python3 python2
-
 # Use the right python...
-sed -i -e 's,/usr/local/bin/python,%{_bindir}/python,g' python3/doc/makedoc.py python3/example/yply/yply.py
-sed -i -e 's,/usr/local/bin/python,%{_bindir}/python2,g' python2/doc/makedoc.py python2/example/yply/yply.py
+sed -i -e 's,/usr/local/bin/python,%{_bindir}/python,g' doc/makedoc.py example/yply/yply.py
 
 %build
-cd python3
 python setup.py build
 
-cd ../python2
-%{__python2} setup.py build
-
 %install
-cd python2
-%{__python2} setup.py install --root=%{buildroot}
-
-cd ../python3
-%{__python} setup.py install --root=%{buildroot}
+python setup.py install --root=%{buildroot}
 
 %files
-%doc python3/CHANGES python3/TODO python3/doc python3/example python3/test
-%py_puresitedir/ply
-%py_puresitedir/*.egg-info
-
-%files -n python2-ply
-%doc python2/CHANGES python2/TODO python2/doc python2/example python2/test
-%py2_puresitedir/ply
-%py2_puresitedir/*.egg-info
+%doc CHANGES TODO doc example test
+%{python_sitelib}/ply
+%{python_sitelib}/*.egg-info
